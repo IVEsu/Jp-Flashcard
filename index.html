@@ -1,22 +1,220 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171717"><link rel="manifest" href="manifest.webmanifest"><title>ศัพท์ญี่ปุ่น</title><style>
-*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f5f5f7;color:#171717;max-width:650px;margin:auto;padding:20px 15px 60px}.tabs,.filters{display:flex;gap:4px;background:#e9e9eb;padding:4px;border-radius:15px;margin-bottom:14px}.tabs button,.filters button{flex:1;border:0;background:transparent;border-radius:12px;padding:11px 5px;font-weight:700}.active{background:white!important}.card,.stat{background:white;border-radius:20px;padding:18px;margin-bottom:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;padding:12px 4px}.num{font-size:22px;font-weight:800}.muted{font-size:12px;color:#777}.flash{text-align:center;padding:32px 18px}.kanji{font-size:50px;font-weight:800;margin:18px 0 24px}.answer{display:none;border-top:1px solid #eee;padding-top:20px;margin-top:20px}.reading{font-size:25px;font-weight:750}.meaning{font-size:19px;margin-top:8px}.row{display:flex;gap:8px}.primary,.secondary,.good,.bad{border:0;border-radius:14px;padding:13px;min-height:48px;font-weight:750}.primary{width:100%;background:#171717;color:white}.secondary{width:100%;background:#e9e9eb}.good{flex:1;background:#16884b;color:white}.bad{flex:1;background:#c73b47;color:white}.hidden{display:none!important}input{width:100%;padding:13px;border:1px solid #ddd;border-radius:14px;margin:5px 0 11px;font-size:16px}label{font-size:13px;color:#666}.word{display:flex;align-items:center;border-bottom:1px solid #eee;padding:12px 0;gap:5px}.grow{flex:1}.wk{font-size:20px;font-weight:800}.icon{border:0;background:transparent;font-size:18px;min-width:42px;min-height:44px}.badge{font-size:10px;background:#eee;border-radius:20px;padding:3px 7px;margin-left:5px}.empty{text-align:center;color:#888;padding:25px}.backup{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-</style></head><body><div class="tabs"><button id="ts" class="active">🎴 ท่องศัพท์</button><button id="ta">＋ เพิ่มศัพท์</button><button id="tw">📚 คลังศัพท์</button></div>
-<section id="study"><div class="filters"><button id="fa" class="active">ทั้งหมด</button><button id="fr">ยังจำไม่ได้</button></div><div class="stats"><div class="stat"><div id="total" class="num">0</div><div class="muted">ศัพท์ทั้งหมด</div></div><div class="stat"><div id="known" class="num">0</div><div class="muted">จำได้</div></div><div class="stat"><div id="review" class="num">0</div><div class="muted">ยังจำไม่ได้</div></div></div><div class="card flash"><div class="muted">คำนี้อ่านว่าอะไร และแปลว่าอะไร?</div><div id="q" class="kanji">ยังไม่มีศัพท์</div><button id="reveal" class="primary">ดูคำตอบ</button><div id="ans" class="answer"><div id="rd" class="reading"></div><div id="mn" class="meaning"></div><div class="row" style="margin-top:20px"><button id="bad" class="bad">❌ ยังจำไม่ได้</button><button id="good" class="good">✓ จำได้</button></div></div></div><button id="random" class="secondary">🔀 สุ่มคำใหม่</button></section>
-<section id="add" class="hidden"><form id="form" class="card"><b id="ft">เพิ่มคำศัพท์ใหม่</b><br><br><label>คันจิ / คำศัพท์</label><input id="k" required><label>ฮิรางานะ</label><input id="h" required><label>คำแปลไทย</label><input id="t" required><button id="savebtn" class="primary">เพิ่มเข้าคลังศัพท์</button><button id="cancel" type="button" class="secondary hidden" style="margin-top:8px">ยกเลิกการแก้ไข</button><div id="msg" class="muted" style="margin-top:8px"></div></form></section>
-<section id="words" class="hidden"><div class="card"><input id="search" placeholder="🔎 ค้นหาศัพท์"><div id="list"></div></div><div class="card"><b>สำรองข้อมูล</b><p class="muted">สำรองคลังศัพท์และสถานะการท่อง</p><div class="backup"><button id="export" class="secondary">สำรองข้อมูล</button><button id="import" class="secondary">นำเข้าข้อมูล</button></div><input id="file" type="file" accept=".json" hidden></div></section>
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" id="themeMeta">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ศัพท์ญี่ปุ่น">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<title>ศัพท์ญี่ปุ่น</title>
+<style>
+:root{--bg:#f5f5f7;--panel:#fff;--soft:#e9e9ec;--text:#171717;--muted:#777;--line:#e7e7ea;--accent:#087ff5;--good:#198754;--bad:#d84550;--shadow:0 1px 4px rgba(0,0,0,.04)}
+:root[data-theme="dark"]{--bg:#111214;--panel:#1c1d20;--soft:#292b30;--text:#f4f4f5;--muted:#a5a7ad;--line:#303238;--accent:#5ca9ff;--good:#36a269;--bad:#e05b65;--shadow:none}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.app{width:min(100%,680px);margin:0 auto;padding:max(24px,calc(env(safe-area-inset-top) + 18px)) 16px max(56px,calc(env(safe-area-inset-bottom) + 36px))}
+.topline{display:flex;justify-content:flex-end;margin-bottom:12px}.themeBtn{border:0;background:var(--panel);color:var(--text);border-radius:999px;padding:8px 12px;min-height:40px;font-weight:700;box-shadow:var(--shadow)}
+.tabs,.filters{display:flex;gap:5px;padding:5px;background:var(--soft);border-radius:18px}.tabs{margin-bottom:18px}.filters{margin-bottom:16px}
+.tabs button,.filters button{flex:1;min-width:0;min-height:48px;border:0;border-radius:14px;background:transparent;color:var(--accent);font-size:16px;font-weight:750}.tabs button.active,.filters button.active{background:var(--panel);box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat,.card{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}.stat{border-radius:20px;text-align:center;padding:15px 5px}.num{font-size:25px;font-weight:850}.muted{color:var(--muted);font-size:13px}.card{border-radius:24px;padding:20px;margin-bottom:16px}
+.flash{text-align:center;padding:32px 20px}.prompt{color:var(--muted);font-size:16px}.kanji{font-size:clamp(40px,12vw,62px);font-weight:850;line-height:1.2;margin:25px 0 30px;overflow-wrap:anywhere}.answer{display:none;border-top:1px solid var(--line);padding-top:24px;margin-top:24px}.reading{font-size:27px;font-weight:800}.meaning{font-size:20px;margin-top:10px}.row{display:flex;gap:10px;margin-top:22px}
+button,input{font:inherit}button{cursor:pointer}.primary,.secondary,.good,.bad{border:0;border-radius:15px;min-height:50px;padding:13px 14px;font-weight:800}.primary{width:100%;background:var(--text);color:var(--bg)}.secondary{width:100%;background:var(--soft);color:var(--text)}.good{flex:1;background:var(--good);color:white}.bad{flex:1;background:var(--bad);color:white}
+.hidden{display:none!important}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input{width:100%;min-height:50px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:13px;font-size:16px}.message{min-height:22px;font-size:14px;margin-top:10px}.word{display:flex;align-items:center;gap:6px;padding:13px 0;border-bottom:1px solid var(--line)}.grow{flex:1;min-width:0}.wordK{font-size:21px;font-weight:850;overflow-wrap:anywhere}.wordMeta{color:var(--muted);font-size:13px;margin-top:3px}.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;background:var(--soft);color:var(--muted);margin-left:6px;vertical-align:middle}.iconBtn{border:0;background:transparent;color:var(--text);font-size:18px;min-width:44px;min-height:44px;border-radius:12px}.empty{text-align:center;color:var(--muted);padding:30px 8px}.backup{display:grid;grid-template-columns:1fr 1fr;gap:9px}.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+@media(max-width:380px){.app{padding-left:12px;padding-right:12px}.tabs button{font-size:14px}.stat{padding-left:2px;padding-right:2px}.muted{font-size:11px}.row{flex-direction:column}.backup{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="topline"><button id="themeBtn" class="themeBtn" type="button" aria-label="เปลี่ยนโหมดสี">🌙 กลางคืน</button></div>
+<nav class="tabs" aria-label="เมนูหลัก">
+<button id="tabStudy" class="active" type="button">🎴 ท่องศัพท์</button>
+<button id="tabAdd" type="button">＋ เพิ่มศัพท์</button>
+<button id="tabWords" type="button">📚 คลังศัพท์</button>
+</nav>
+
+<section id="study">
+<div class="filters"><button id="filterAll" class="active" type="button">ทั้งหมด</button><button id="filterReview" type="button">ยังจำไม่ได้</button></div>
+<div class="stats">
+<div class="stat"><div id="total" class="num">0</div><div class="muted">ศัพท์ทั้งหมด</div></div>
+<div class="stat"><div id="known" class="num">0</div><div class="muted">จำได้</div></div>
+<div class="stat"><div id="review" class="num">0</div><div class="muted">ยังจำไม่ได้</div></div>
+</div>
+<div class="card flash">
+<div class="prompt">คำนี้อ่านว่าอะไร และแปลว่าอะไร?</div>
+<div id="question" class="kanji">ยังไม่มีศัพท์</div>
+<button id="reveal" class="primary" type="button">ดูคำตอบ</button>
+<div id="answer" class="answer">
+<div id="reading" class="reading"></div>
+<div id="meaning" class="meaning"></div>
+<div class="row"><button id="bad" class="bad" type="button">❌ ยังจำไม่ได้</button><button id="good" class="good" type="button">✓ จำได้</button></div>
+</div>
+</div>
+<button id="random" class="secondary" type="button">🔀 สุ่มคำใหม่</button>
+</section>
+
+<section id="add" class="hidden">
+<form id="wordForm" class="card">
+<strong id="formTitle">เพิ่มคำศัพท์ใหม่</strong><div style="height:16px"></div>
+<label for="kanji">คันจิ / คำศัพท์</label><input id="kanji" required placeholder="เช่น 責任感">
+<label for="hiragana">ฮิรางานะ</label><input id="hiragana" required placeholder="เช่น せきにんかん">
+<label for="thai">คำแปลไทย</label><input id="thai" required placeholder="เช่น ความรับผิดชอบ">
+<button id="saveWord" class="primary" type="submit">เพิ่มเข้าคลังศัพท์</button>
+<button id="cancelEdit" class="secondary hidden" type="button" style="margin-top:9px">ยกเลิกการแก้ไข</button>
+<div id="message" class="message" aria-live="polite"></div>
+</form>
+</section>
+
+<section id="words" class="hidden">
+<div class="card"><input id="search" placeholder="🔎 ค้นหาคันจิ / ฮิรางานะ / คำแปล"><div id="wordList"></div></div>
+<div class="card"><strong>สำรองข้อมูล</strong><p class="muted">สำรองคลังศัพท์และสถานะการท่องไว้ เผื่อเปลี่ยนเครื่องหรือล้างข้อมูล Safari</p><div class="backup"><button id="exportBtn" class="secondary" type="button">สำรองข้อมูล</button><button id="importBtn" class="secondary" type="button">นำเข้าข้อมูล</button></div><input id="importFile" type="file" accept=".json,application/json" class="hidden"><div class="note">ข้อมูลศัพท์เก็บอยู่ในเครื่องด้วย localStorage ไม่ได้อัปโหลดข้อมูลส่วนตัวไป GitHub</div></div>
+</section>
+</main>
 <script>
-(()=>{const KEY="jpFlashcards_clean_v1",$=x=>document.getElementById(x);let words=[],cur=null,last=null,filter="all",editId=null;
-function norm(w){if(!w.status)w.status=(w.miss||0)>0?"review":(w.known||0)>0?"known":"new";w.miss=w.miss||0;w.known=w.known||0;return w}
-function load(){try{words=(JSON.parse(localStorage.getItem(KEY)||"[]")||[]).map(norm)}catch(e){words=[]}}function save(){localStorage.setItem(KEY,JSON.stringify(words))}
-function stats(){$("total").textContent=words.length;$("known").textContent=words.filter(w=>w.status==="known").length;$("review").textContent=words.filter(w=>w.status==="review").length}
-function pick(){stats();let a=filter==="review"?words.filter(w=>w.status==="review"):words;if(!a.length){cur=null;$("q").textContent=filter==="review"?"ไม่มีคำที่ยังจำไม่ได้":"ยังไม่มีศัพท์";$("reveal").disabled=true;$("ans").style.display="none";return}let c=a.length>1?a.filter(w=>w.id!==last):a,p=[];c.forEach(w=>{let n=w.status==="review"?Math.min(3+w.miss,7):w.status==="new"?2:1;for(let i=0;i<n;i++)p.push(w)});cur=p[Math.floor(Math.random()*p.length)];last=cur.id;$("q").textContent=cur.k;$("rd").textContent=cur.h;$("mn").textContent=cur.t;$("ans").style.display="none";$("reveal").style.display="block";$("reveal").disabled=false}
-function tab(n){["study","add","words"].forEach(x=>$(x).classList.toggle("hidden",x!==n));$("ts").classList.toggle("active",n==="study");$("ta").classList.toggle("active",n==="add");$("tw").classList.toggle("active",n==="words");if(n==="words")render()}
-$("ts").onclick=()=>tab("study");$("ta").onclick=()=>{reset();tab("add")};$("tw").onclick=()=>tab("words");$("fa").onclick=()=>{filter="all";$("fa").classList.add("active");$("fr").classList.remove("active");pick()};$("fr").onclick=()=>{filter="review";$("fr").classList.add("active");$("fa").classList.remove("active");pick()};
-$("reveal").onclick=()=>{$("ans").style.display="block";$("reveal").style.display="none"};$("random").onclick=pick;$("good").onclick=()=>{if(cur){cur.status="known";cur.known++;cur.miss=Math.max(0,cur.miss-1);save();pick()}};$("bad").onclick=()=>{if(cur){cur.status="review";cur.miss++;save();pick()}};
-function reset(){editId=null;$("form").reset();$("ft").textContent="เพิ่มคำศัพท์ใหม่";$("savebtn").textContent="เพิ่มเข้าคลังศัพท์";$("cancel").classList.add("hidden");$("msg").textContent=""}$("cancel").onclick=reset;
-$("form").onsubmit=e=>{e.preventDefault();let k=$("k").value.trim(),h=$("h").value.trim(),t=$("t").value.trim(),dup=words.find(w=>w.k===k&&w.h===h&&w.id!==editId);if(dup){$("msg").textContent="⚠️ คำนี้มีอยู่ในคลังแล้ว";return}if(editId){let w=words.find(x=>x.id===editId);w.k=k;w.h=h;w.t=t;save();reset();tab("words");render();pick();return}words.unshift({id:"u_"+Date.now(),k,h,t,status:"new",known:0,miss:0});save();e.target.reset();$("msg").textContent="เพิ่ม "+k+" แล้ว ✓";stats();pick()};
-function edit(w){editId=w.id;$("k").value=w.k;$("h").value=w.h;$("t").value=w.t;$("ft").textContent="แก้ไขคำศัพท์";$("savebtn").textContent="บันทึกการแก้ไข";$("cancel").classList.remove("hidden");tab("add")}
-function render(){let q=$("search").value.toLowerCase(),list=$("list");list.replaceChildren();let a=words.filter(w=>(w.k+w.h+w.t).toLowerCase().includes(q));if(!a.length){list.innerHTML='<div class="empty">'+(words.length?"ไม่พบคำศัพท์":"ยังไม่มีคำศัพท์")+'</div>';return}a.forEach(w=>{let r=document.createElement("div");r.className="word";let g=document.createElement("div");g.className="grow";let k=document.createElement("div");k.className="wk";k.textContent=w.k;let b=document.createElement("span");b.className="badge";b.textContent=w.status==="known"?"จำได้":w.status==="review"?"ยังจำไม่ได้":"ใหม่";k.append(b);let m=document.createElement("div");m.className="muted";m.textContent=w.h+" · "+w.t;g.append(k,m);let e=document.createElement("button");e.className="icon";e.textContent="✏️";e.onclick=()=>edit(w);let d=document.createElement("button");d.className="icon";d.textContent="🗑️";d.onclick=()=>{if(confirm("ต้องการลบ "+w.k+" ออกจากคลังศัพท์หรือไม่?")){words=words.filter(x=>x.id!==w.id);save();render();pick()}};r.append(g,e,d);list.append(r)})}$("search").oninput=render;
-$("export").onclick=()=>{let b=new Blob([JSON.stringify({version:2,words},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="japanese-flashcards-v2-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),500)};$("import").onclick=()=>$("file").click();$("file").onchange=function(){let f=this.files[0];if(!f)return,r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.words))throw 0;if(confirm("แทนคลังศัพท์ปัจจุบันด้วยไฟล์สำรอง?")){words=d.words.map(norm);save();render();pick();alert("นำเข้าสำเร็จ")}}catch(e){alert("ไฟล์ไม่ถูกต้อง")}};r.readAsText(f)};
-load();render();pick();if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))})();
-</script></body></html>
+(function(){
+"use strict";
+var STORAGE_KEYS=["jpFlashcards_clean_v1","jpFlashcards_v1","jpFlashcards","japaneseFlashcards","flashcards"];
+var PRIMARY=STORAGE_KEYS[0], THEME_KEY="jpFlashcards_theme_v21";
+var words=[],current=null,lastId=null,filter="all",editingId=null;
+function el(id){return document.getElementById(id);}
+function uid(){return "u_"+Date.now()+"_"+Math.random().toString(36).slice(2);}
+function normalize(w){
+ if(!w||typeof w!=="object") return null;
+ var obj={
+  id:String(w.id||uid()),
+  k:String(w.k||w.kanji||w.word||"").trim(),
+  h:String(w.h||w.hiragana||w.reading||"").trim(),
+  t:String(w.t||w.thai||w.meaning||w.translation||"").trim(),
+  known:Number(w.known)||0, miss:Number(w.miss)||0,
+  status:w.status
+ };
+ if(!obj.status) obj.status=obj.miss>0?"review":obj.known>0?"known":"new";
+ if(["new","known","review"].indexOf(obj.status)===-1) obj.status="new";
+ return obj.k?obj:null;
+}
+function parseStored(raw){
+ var d=JSON.parse(raw);
+ if(Array.isArray(d)) return d;
+ if(d&&Array.isArray(d.words)) return d.words;
+ return [];
+}
+function load(){
+ var found=[];
+ for(var i=0;i<STORAGE_KEYS.length;i++){
+  try{
+   var raw=localStorage.getItem(STORAGE_KEYS[i]);
+   if(raw){var a=parseStored(raw);if(a.length){found=a;break;}}
+  }catch(e){}
+ }
+ words=found.map(normalize).filter(Boolean);
+ save();
+}
+function save(){try{localStorage.setItem(PRIMARY,JSON.stringify(words));return true;}catch(e){return false;}}
+function updateStats(){
+ el("total").textContent=words.length;
+ el("known").textContent=words.filter(function(w){return w.status==="known";}).length;
+ el("review").textContent=words.filter(function(w){return w.status==="review";}).length;
+}
+function poolWords(){return filter==="review"?words.filter(function(w){return w.status==="review";}):words.slice();}
+function pick(){
+ updateStats();
+ var a=poolWords();
+ if(!a.length){
+  current=null;el("question").textContent=filter==="review"?"ไม่มีคำที่ยังจำไม่ได้":"ยังไม่มีศัพท์";
+  el("reveal").disabled=true;el("answer").style.display="none";el("reveal").style.display="block";return;
+ }
+ var candidates=a.length>1?a.filter(function(w){return w.id!==lastId;}):a;
+ if(!candidates.length)candidates=a;
+ var weighted=[];
+ candidates.forEach(function(w){
+  var weight=w.status==="review"?Math.min(3+w.miss,7):(w.status==="new"?2:1);
+  for(var j=0;j<weight;j++)weighted.push(w);
+ });
+ current=weighted[Math.floor(Math.random()*weighted.length)];
+ lastId=current.id;
+ el("question").textContent=current.k;el("reading").textContent=current.h;el("meaning").textContent=current.t;
+ el("answer").style.display="none";el("reveal").style.display="block";el("reveal").disabled=false;
+}
+function setFilter(v){
+ filter=v;el("filterAll").classList.toggle("active",v==="all");el("filterReview").classList.toggle("active",v==="review");pick();
+}
+function showTab(name){
+ ["study","add","words"].forEach(function(x){el(x).classList.toggle("hidden",x!==name);});
+ el("tabStudy").classList.toggle("active",name==="study");el("tabAdd").classList.toggle("active",name==="add");el("tabWords").classList.toggle("active",name==="words");
+ if(name==="words")renderList();
+}
+function resetForm(){
+ editingId=null;el("wordForm").reset();el("formTitle").textContent="เพิ่มคำศัพท์ใหม่";el("saveWord").textContent="เพิ่มเข้าคลังศัพท์";el("cancelEdit").classList.add("hidden");el("message").textContent="";
+}
+function duplicate(k,h,id){return words.find(function(w){return w.id!==id&&(w.k===k||w.h===h)&&(w.k===k||w.h===h);});}
+function editWord(w){
+ editingId=w.id;el("kanji").value=w.k;el("hiragana").value=w.h;el("thai").value=w.t;el("formTitle").textContent="แก้ไขคำศัพท์";el("saveWord").textContent="บันทึกการแก้ไข";el("cancelEdit").classList.remove("hidden");el("message").textContent="";showTab("add");
+}
+function renderList(){
+ var query=el("search").value.trim().toLowerCase(), list=el("wordList");list.replaceChildren();
+ var a=words.filter(function(w){return (w.k+" "+w.h+" "+w.t).toLowerCase().indexOf(query)!==-1;});
+ if(!a.length){var empty=document.createElement("div");empty.className="empty";empty.textContent=words.length?"ไม่พบคำศัพท์":"ยังไม่มีคำศัพท์";list.appendChild(empty);return;}
+ a.forEach(function(w){
+  var row=document.createElement("div");row.className="word";
+  var grow=document.createElement("div");grow.className="grow";
+  var title=document.createElement("div");title.className="wordK";title.appendChild(document.createTextNode(w.k));
+  var badge=document.createElement("span");badge.className="badge";badge.textContent=w.status==="known"?"จำได้":w.status==="review"?"ยังจำไม่ได้":"ใหม่";title.appendChild(badge);
+  var meta=document.createElement("div");meta.className="wordMeta";meta.textContent=w.h+" · "+w.t;grow.append(title,meta);
+  var edit=document.createElement("button");edit.type="button";edit.className="iconBtn";edit.textContent="✏️";edit.setAttribute("aria-label","แก้ไข "+w.k);edit.addEventListener("click",function(){editWord(w);});
+  var del=document.createElement("button");del.type="button";del.className="iconBtn";del.textContent="🗑️";del.setAttribute("aria-label","ลบ "+w.k);del.addEventListener("click",function(){
+   if(confirm("ต้องการลบ "+w.k+" ออกจากคลังศัพท์หรือไม่?")){words=words.filter(function(x){return x.id!==w.id;});if(current&&current.id===w.id)current=null;save();renderList();pick();}
+  });
+  row.append(grow,edit,del);list.appendChild(row);
+ });
+}
+function applyTheme(theme){
+ document.documentElement.setAttribute("data-theme",theme);
+ var dark=theme==="dark";el("themeBtn").textContent=dark?"☀️ กลางวัน":"🌙 กลางคืน";el("themeMeta").setAttribute("content",dark?"#111214":"#f5f5f7");
+ try{localStorage.setItem(THEME_KEY,theme);}catch(e){}
+}
+function initTheme(){
+ var saved=null;try{saved=localStorage.getItem(THEME_KEY);}catch(e){}
+ if(saved!=="light"&&saved!=="dark")saved=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+ applyTheme(saved);
+}
+el("tabStudy").addEventListener("click",function(){showTab("study");});
+el("tabAdd").addEventListener("click",function(){resetForm();showTab("add");});
+el("tabWords").addEventListener("click",function(){showTab("words");});
+el("filterAll").addEventListener("click",function(){setFilter("all");});
+el("filterReview").addEventListener("click",function(){setFilter("review");});
+el("reveal").addEventListener("click",function(){el("answer").style.display="block";el("reveal").style.display="none";});
+el("random").addEventListener("click",pick);
+el("good").addEventListener("click",function(){if(!current)return;current.status="known";current.known+=1;current.miss=Math.max(0,current.miss-1);save();pick();});
+el("bad").addEventListener("click",function(){if(!current)return;current.status="review";current.miss+=1;save();pick();});
+el("cancelEdit").addEventListener("click",resetForm);
+el("search").addEventListener("input",renderList);
+el("themeBtn").addEventListener("click",function(){applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+el("wordForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var k=el("kanji").value.trim(),h=el("hiragana").value.trim(),t=el("thai").value.trim();
+ if(!k||!h||!t)return;
+ var dup=duplicate(k,h,editingId);
+ if(dup){el("message").textContent="⚠️ คำนี้มีอยู่ในคลังแล้ว: "+dup.k+" ("+dup.h+")";return;}
+ if(editingId){
+  var w=words.find(function(x){return x.id===editingId;});if(w){w.k=k;w.h=h;w.t=t;save();}
+  resetForm();showTab("words");renderList();pick();return;
+ }
+ words.unshift({id:uid(),k:k,h:h,t:t,known:0,miss:0,status:"new"});
+ if(save()){el("wordForm").reset();el("message").textContent="✓ เพิ่ม "+k+" แล้ว";updateStats();pick();}else el("message").textContent="บันทึกไม่สำเร็จ";
+});
+el("exportBtn").addEventListener("click",function(){
+ var blob=new Blob([JSON.stringify({version:"2.1",words:words},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="jp-flashcard-v2.1-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},500);
+});
+el("importBtn").addEventListener("click",function(){el("importFile").click();});
+el("importFile").addEventListener("change",function(){
+ var file=this.files&&this.files[0];if(!file)return;var reader=new FileReader();
+ reader.onload=function(){try{var arr=parseStored(reader.result).map(normalize).filter(Boolean);if(!arr.length&&reader.result.indexOf("[]")===-1)throw new Error();if(confirm("นำเข้าข้อมูลและแทนคลังศัพท์ปัจจุบันหรือไม่?")){words=arr;save();renderList();pick();alert("นำเข้าสำเร็จ");}}catch(e){alert("ไฟล์สำรองไม่ถูกต้อง");}};
+ reader.readAsText(file);this.value="";
+});
+initTheme();load();renderList();pick();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}
+})();
+</script>
+</body></html>
